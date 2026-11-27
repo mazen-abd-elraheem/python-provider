@@ -1,0 +1,85 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-pystudio_root}
+      MYSQL_DATABASE: ${DB_NAME:-pyprovider}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  php-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.php
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-pyprovider}
+      DB_USER: root
+      DB_PASS: ${DB_PASS:-pystudio_root}
+      PYTHON_RUNNER_URL: http://python-runner:8000
+      NEXT_PUBLIC_RUNNER_WS_URL: ${NEXT_PUBLIC_RUNNER_WS_URL:-ws://localhost:8000}
+      INTERNAL_RUNNER_SECRET: ${INTERNAL_RUNNER_SECRET:-change-me-in-production}
+      WORKSPACES_ROOT: /workspaces
+    ports:
+      - "8080:80"
+    volumes:
+      - ../workspaces:/workspaces
+
+  python-runner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.runner
+    restart: unless-stopped
+    environment:
+      EXECUTION_MODE: docker
+      PHP_API_URL: http://php-api:80
+      INTERNAL_RUNNER_SECRET: ${INTERNAL_RUNNER_SECRET:-change-me-in-production}
+      WORKSPACES_ROOT: /workspaces
+      SANDBOX_DOCKER_IMAGE: ${SANDBOX_DOCKER_IMAGE:-pyprovider-sandbox:3.12}
+      EXECUTION_TIMEOUT_SEC: ${EXECUTION_TIMEOUT_SEC:-15}
+      MAX_MEMORY_MB: ${MAX_MEMORY_MB:-512}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../workspaces:/workspaces
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  sandbox-image:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.sandbox
+    image: ${SANDBOX_DOCKER_IMAGE:-pyprovider-sandbox:3.12}
+    command: ["true"]
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+      args:
+        NEXT_PUBLIC_PHP_API_URL: ${NEXT_PUBLIC_PHP_API_URL:-http://localhost:8080}
+        NEXT_PUBLIC_RUNNER_URL: ${NEXT_PUBLIC_RUNNER_URL:-http://localhost:8000}
+        NEXT_PUBLIC_RUNNER_WS_URL: ${NEXT_PUBLIC_RUNNER_WS_URL:-ws://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - php-api
+      - python-runner
+    ports:
+      - "3000:3000"
+
+volumes:
+  mysql_data:
+

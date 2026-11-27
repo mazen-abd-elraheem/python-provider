@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+:root {
+  --surface-canvas: #090D16;
+  --surface-panel: #0F172A;
+  --surface-elevated: #1E293B;
+  --surface-glass: rgba(15, 23, 42, 0.78);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent-indigo: #6366F1;
+  --accent-violet: #8B5CF6;
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+html,
+body {
+  background-color: var(--surface-canvas);
+  color: #F8FAFC;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+pre,
+kbd,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ambient subtle indigo/violet glow */
+.studio-aura {
+  background-image:
+    radial-gradient(ellipse 65% 42% at 50% -12%, rgba(99, 102, 241, 0.13), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 88% 12%, rgba(139, 92, 246, 0.08), transparent 70%);
+}
+
+/* Custom thin dark scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.38);
+}
+
+/* Skeleton shimmer pulse */
+@keyframes studioPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.studio-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.55) 0%,
+    rgba(51, 65, 85, 0.72) 50%,
+    rgba(30, 41, 59, 0.55) 100%
+  );
+  animation: studioPulse 1.6s var(--ease-studio) infinite;
+}
+
+/* Shared 5-state interactive controls */
+.studio-btn {
+  transition:
+    transform 160ms var(--ease-studio),
+    background-color 160ms var(--ease-studio),
+    border-color 160ms var(--ease-studio),
+    color 160ms var(--ease-studio),
+    box-shadow 180ms var(--ease-studio);
+}
+
+.studio-btn:hover:not(:disabled) {
+  transform: scale(1.015);
+}
+
+.studio-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.studio-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface-canvas), 0 0 0 4px rgba(129, 140, 248, 0.75);
+}
+
+.studio-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.studio-input {
+  background-color: rgba(9, 13, 22, 0.78);
+  border: 1px solid var(--border-subtle);
+  color: #F8FAFC;
+  transition:
+    border-color 160ms var(--ease-studio),
+    background-color 160ms var(--ease-studio),
+    box-shadow 160ms var(--ease-studio);
+}
+
+.studio-input:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.studio-input:focus {
+  outline: none;
+  border-color: rgba(129, 140, 248, 0.7);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+}
+
+.studio-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+

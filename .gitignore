@@ -1,0 +1,30 @@
+# Dependencies & build artifacts
+node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/node_modules/
+
+# Python environments & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+workspaces/shared_cache/
+workspaces/base_venv/
+workspaces/guests/
+workspaces/users/
+workspaces/.runner_tmp/
+workspaces/public_requirements.txt
+
+# Environment & secrets
+.env
+.env.local
+services/php-api/.env
+services/python-runner/.env
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+
